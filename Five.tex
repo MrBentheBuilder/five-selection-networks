@@ -1,0 +1,308 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.96in,headheight=15pt,headsep=18pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{153044}
+\definecolor{sea}{HTML}{06685E}
+\hypersetup{pdftitle={Selecting five with an additive gap of two},pdfauthor={MrBentheBuilder},colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}UNORDERED SELECTION}
+\fancyhead[R]{\small\sffamily\color{ink}MrBentheBuilder}
+\fancyfoot[L]{\small\sffamily\color{ink}Selecting five with an additive gap of two}
+\fancyfoot[R]{\small\sffamily\color{sea}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\head}[1]{{\sffamily\bfseries\fontsize{18}{21}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1\par}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\lgc}[1]{\ceil{\log_2\!\left(#1\right)}}
+\newcommand{\fin}{\hfill$\square$}
+\linespread{1.065}\raggedbottom
+\begin{document}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}Selecting five with an additive gap of two\par}
+\textbf{MrBentheBuilder}\quad Independent Researcher\hfill 29 December 2026
+
+\sub{Abstract}
+I study comparator networks that place the five largest of $n$ inputs on five designated wires in arbitrary order. Let $U_5(n)$ be the smallest number of comparisons needed. I give explicit lower and upper bounds differing by at most two comparisons for every $n\ge12$. In particular,
+\[
+ U_5(n)=3n+\log_2 n+O(1).
+\]
+The lower bound uses the four-selection theorem of SiliconRaven and a count at widths one below an extreme-path threshold. The construction saves one comparison per recursive step by retaining information about a tournament loss. Two finite networks, printed in full, give six exact values. A separate computational extension improves the upper bound at further widths.
+
+\sub{1\quad Results}
+A gate compares two of the $n$ wires, placing the minimum on its first wire and the maximum on its second. The sequence and the output set are fixed before the values are known. There are no additional wires. A network must work on arbitrary totally ordered inputs, including ties. The cost is the number of gates, regardless of parallel depth. Write $U_k(n)$ for the minimum size for the $k$ largest values.
+
+\textbf{Theorem 1.} For $n\ge12$ put
+\[
+ L(n)=3n-13+\lgc{\frac{n+2}{3}},\qquad
+ B(n)=\begin{cases}
+ 3n-9 & 12\le n\le26,\\
+ 3n-8 & 27\le n\le48,\\
+ 3n-8+\lgc{\frac{n-6}{42}} & n\ge49.
+ \end{cases}
+\]
+Then $L(n)\le U_5(n)\le B(n)\le L(n)+2$. In particular the following values are exact.
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lrrrrrr}
+\toprule
+Inputs $n$ & 23 & 24 & 25 & 26 & 47 & 48\\
+\midrule
+Comparisons $U_5(n)$ & 60 & 63 & 66 & 69 & 133 & 136\\
+\bottomrule
+\end{tabular}
+\end{center}
+Section 9 gives a stronger version using networks through width 708. The exact values and the gap of two require only the certificates on page 8. For example, the bounds at 27 are 72 and 73. The theorem leaves that case open.
+
+\sub{What changes at rank five}
+Yao [1, 2] obtained the leading term and a logarithmic correction for fixed rank five. The lower estimate in [1, Theorem 2.5] already has logarithmic coefficient one. The construction here attains that coefficient on the upper side. Sections 2--5 identify the additional comparison forced at $n=3\cdot 2^t-1$ for $t\ge3$.
+
+\newpage
+\head{2\quad Binary inputs and extreme paths}
+A gate on bits computes AND and OR. Say a wire is lit if it carries one. On every input of weight five the lit outputs must be exactly the chosen set. Conversely this condition suffices. For smaller weights add ones to reach five, and for larger weights retain just five ones. Monotonicity gives the required containment in either direction. A strict inversion between an unselected and a selected value would survive thresholding at the unselected value. Thresholding commutes with every gate.
+
+A \emph{cut} is a point between consecutive gates, including the two ends. At a cut, a \emph{carrier} is a wire reached by the one of some singleton input. Its origins are the indices of such inputs. The nonempty origin sets partition all $n$ indices. A gate sends their union to OR and no origins to AND. One origin chosen from each of any collection of carriers lights precisely those carriers. Monotonicity lights them all and conservation of weight excludes others.
+
+\sub{Deleting a maximum path}
+Let $d$ be the greatest number of comparisons on a singleton path. Fix the corresponding input high. At every contact its bit follows OR and the other bit passes unchanged to AND. Removing that path and relabeling the remaining wires leaves a four-selector. Indeed its removed endpoint was selected, and all ones on at most four remaining inputs must end among the four other selected outputs. This is the extreme-path deletion argument of [1, 4]. By the four-selection theorem [6], valid for every width at least six and arbitrary directed gates, a network of size $s$ satisfies
+\begin{equation}
+ s\ \ge\ U_4(n-1)+d\ \ge\ 3n-13+d. 
+\end{equation}
+
+\sub{The capacity bound}
+I use the maximum-path part of the first-exhaustion argument in [5, Section 2]. A carrier reached by paths of length at most $h$ has at most $2^h$ origins. Equality requires a full tree of OR operations on those inputs and gives their pure maximum. Both facts follow by induction at the last gate producing the carrier.
+
+Since at most five carriers survive and $n\ge12$, $d\ge2$. Consider the first gate giving any singleton its $d$th comparison. Its OR is terminal and selected. If five carriers avoided this comparison, their origins could be used to make its OR dark on a five-set. Thus immediately before the gate there are at most six carriers. Each has at most $2^{d-1}$ origins. Equality in $n\le3\cdot 2^d$ requires six full trees and a comparison of two of their maxima. Five origins outside those two trees would then leave the OR dark. Hence
+\[
+ n\le3\cdot 2^d-1.
+\]
+Combined with (1) this gives the ceiling with $n+1$ in place of $n+2$ in $L(n)$. These ceilings differ only at $n=3\cdot 2^t-1$, $t\ge3$ in the stated range. The next three sections handle exactly those widths.
+
+\sub{Why a size argument is necessary}
+At $n=47$ the capacity bound permits $d=4$. Equation (1) then gives $132$ gates. A fifth maximum contact would settle the lower bound immediately, but the extreme-path theorem [5] permits networks with both kinds of path of length at most four. The question is whether such paths can coexist with a budget of 132 gates.
+
+\newpage
+\head{3\quad A single vacant leaf}
+\textbf{Lemma 2.} If $t\ge3$ and $n=3\cdot 2^t-1$, then $U_5(n)\ge 3n-12+t$.
+
+\textit{Proof.} Suppose a shortest network has $s\le3n-13+t$. By (1) every singleton has at most $t$ contacts. The capacity bound forces $d=t$. Call a comparison \emph{live} if its AND can be lit on a five-set. Any witness using fewer ones can be padded to five.
+
+A shortest network never touches a wire constant on the five-sets. Such a gate would act as a fixed permutation on that slice, which could be absorbed into subsequent wire names and the chosen set. Each nonlive gate therefore creates exactly one permanent zero. Only AND can produce one. The final number of permanent zeros is $n-5$, so the number of live gates is at most
+\begin{equation}
+ s-(n-5)\ \le\ 2n-8+t. 
+\end{equation}
+
+\sub{The forced comparisons}
+Immediately before the first $t$th contact there are exactly six carriers, since five of capacity $2^{t-1}$ cannot suffice. Two carriers meet there. Trace their six incoming trees back through OR gates, stopping a branch when its operand is a noncarrier. No carrier history splits. Together the trees have $6\cdot2^{t-1}=n+1$ potential leaf slots.
+
+A noncarrier branch with $h$ remaining levels costs $2^h$ slots. A raw input at that height costs $2^h-1$. At least one of the two meeting trees needs a noncarrier branch. Otherwise their OR is a pure maximum and five outside inputs avoid it. Thus the only vacancy is a single noncarrier operand $R$ at the bottom. Its partner is a raw input $x$.
+
+Follow the chain from $x$ to the terminal OR $F$. Its $t$ successive partners are $R$ and the pure maxima of groups $H_1,\ldots,H_{t-1}$ with $|H_i|=2^i$. Write $D_0,\ldots,D_{t-1}$ for the lower exits along the chain. Four outside groups each have $2^{t-1}$ inputs. Each outside maximum must be used again since it varies on five-sets. Its singleton paths have already made $t-1$ contacts. Its next OR is terminal and selected. Two outside maxima cannot meet since five inputs can avoid both.
+
+Call these last four comparisons $K_1,\ldots,K_4$ in time order, with respective outside groups $A_1,\ldots,A_4$. The other operand of $K_i$ is its \emph{donor} $P_i$. The output $F$ and the four terminal ORs account for all five selected outputs.
+
+\sub{Ordering the proof}
+First schedule all pure trees. They use only their own inputs and predecessor maxima. Next schedule just the remaining predecessors of $R$, then the entire chain consecutively. This respects dependencies. No chain low can contribute to $R$ or to a later pure maximum. Outside maxima remain untouched until their $K_i$. All other gates keep their relative order. The argument will count comparisons in this order.
+
+For clarity write $M_0=x\vee R$ and $M_i=M_{i-1}\vee\max H_i$ for $1\le i<t$, with $F=M_{t-1}$. The chain lows obey
+\[
+ D_0=x\wedge R,\qquad D_i=M_{i-1}\wedge\max H_i\quad(1\le i<t).
+\]
+In particular either $x$ or $R$ suffices to keep the chain high through every subsequent contact. This gives two ways to light the same later low, which will be used in the joint tests.
+
+
+\newpage
+\head{4\quad Forcing the first donor}
+Call a wire after $F$ a \emph{side wire} unless it is $F$, an untouched outside maximum or a completed terminal OR. A single one on side wires follows OR until the next $K_i$. Varying which outside groups contain just a singleton changes only their maxima until those maxima are touched. This lets different five-sets force paths in the same fixed circuit.
+
+For counting, put labels on some wires and follow them through OR. If two labeled operands meet, keep one label on OR. Call this a collision. It costs a live gate whenever both operands can be lit on the same input of weight at most five. A label witnesses propagation of a one by monotonicity. It need not describe where every bit goes after a collision. A surviving label always follows OR. Unless explicitly created at a gate, no label is assigned to AND. Thus one collision can remove at most one existing label.
+
+\sub{Labels before the chain}
+There are $n-4-t$ pure-tree gates, since the trees have $n-1$ leaves in $4+(t-1)$ groups. Each AND has a witnessing pair, one origin in each child. Give each of these lows an ordinary label. Two ordinary labels can light together by taking the union of their witnessing pairs.
+
+Every ordinary path from an outside group must reach $R$. Otherwise take its witnessing pair and a singleton in each of the three other outside groups. The four outside maxima and the missed wire exhaust the ones, leaving $R$ dark and hence $F$ dark. Thus a pair in any outside group supplies $R$. All $t$ chain gates are live, by such a pair and $x$ or one input in the relevant $H_i$.
+
+Take three inputs in $A_4$, a sibling pair and one other input. This is possible since $t\ge3$. Besides the maximum, exactly two pure lows are lit. Their ordinary paths meet on the way to $R$. At their first meeting create an extra label on AND, while retaining the ordinary label on OR. If the extra label meets an ordinary label, discard it and count that collision. It is live by the triple and a witnessing pair. Otherwise the triple still lights the extra label after $F$. This rule charges only the first such contact and makes no assumption about the spare bit afterwards.
+
+\sub{Labels after the chain}
+Remove the single label at $R$. Give each $D_i$ a label. Call these and all remaining labels \emph{primary}. Every ordinary survivor has a pair in some $H_i$. The following tests light $F$, the maxima of $A_2,A_3,A_4$ and exactly one primary position. Write $h_0=x$, and choose $h_i\in H_i$ for $i>0$.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Sole lit side wire & Five input origins\\
+\midrule
+$D_i$ & $h_i$, a pair in $A_4$, singletons in $A_2,A_3$\\
+Ordinary survivor & Its pair and singletons in $A_2,A_3,A_4$\\
+Extra survivor & Its triple in $A_4$ and singletons in $A_2,A_3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The ordinary survivor test lights an inside maximum and hence $F$. In the extra survivor test the triple supplies $R$ and hence $F$. By conservation there are no other ones in any row. As $A_1$ is dark, each path must reach $P_1$ to make the output of $K_1$ high. The paths therefore coalesce to a single primary label.
+
+\newpage
+\head{5\quad Counting the remaining collisions}
+All primary collisions are live. Two ordinary labels use two pairs. Two chain lows use an outside pair and their two $h_i$. A mixed pair uses at most $2+3$ origins. The extra triple combines with an inside pair or any $h_i$, since it supplies $R$.
+
+\textbf{Marks before $K_1$.} Follow the $t-1$ special labels $D_i$ with $i>0$, remembering their origins on the primary OR even when labels merge. At most one label occupies a wire. Remembered origins are attributes of a primary label. Their paths unite at $P_1$. At each of the $t-2$ mergers of two paths carrying special origins, create a mark on AND. Choose $i,j$ from opposite operands. The input $x,h_i,h_j$ lights the mark. Two marks can light together using $x$ and at most four such singletons, even if born at different times.
+
+Keep marks on OR. On a mark--mark collision keep one representative. On contact with a primary discard the mark. Both types of collision are live. For an ordinary primary add its pair to $x,h_i,h_j$. For $D_k$ add $h_k$ if $k>0$, or an outside pair for $D_0$. For the extra survivor use its triple with $h_i,h_j$, supplying $R$ in place of $x$. These witnesses persist along OR.
+
+\textbf{From $K_1$ to $K_2$.} Retire the primary at $P_1$. For each surviving mark use its representative's $x,h_i,h_j$ and singletons in $A_3,A_4$. The only lit side wires after $F$ are $D_i,D_j$. They meet at the chosen merger. Its two ones stay separate until $K_1$, since the retained representative has never met a primary. The dark $A_1$ makes $K_1$ consume the bit at $P_1$. The surviving mark is now the sole lit side wire and must reach $P_2$.
+
+Label the low of $K_1$ too. Use $x,h_1$ with singletons in $A_1,A_3,A_4$. Its sole side one at $D_1$ reaches $P_1$, then the low of $K_1$ because $A_1$ is lit. The dark $A_2$ forces this low to $P_2$. It lights jointly with any surviving mark by replacing $A_3,A_4$ in the mark test by $A_1,A_4$. This leaves all earlier side values unchanged. Mark pairs retain their joint witnesses. Retire the merged label at $P_2$.
+
+\textbf{From $K_2$ to $K_3$.} Use $x,h_1$ with singletons in $A_1,A_2,A_4$ to force the low of $K_2$ to $P_3$. Now use $x,h_i,h_j$ with $i\ne j$ positive and singletons in $A_1,A_4$. Two side ones remain after $K_1$. At $K_2$ one is consumed, the low is dark and a distinct wire $J$ must supply $P_3$. Replacing $A_4$ by $A_2$ leaves $J$ lit and lights the low as well. Label both after $K_2$ and retire their merged label at $P_3$. Finally $x,h_1$ with singletons in $A_1,A_2,A_3$ follows the forced routes and lights all three lows. In each single-special test the only side one takes the same OR routes until it meets a lit outside maximum. The argument for $J$ uses no surviving mark.
+
+\textbf{Total.} There are $(n-4-t)+1+t+(t-2)+1+2=n+t-2$ labels created. Four retire at $R,P_1,P_2,P_3$. Each other loss costs a distinct live collision, even when a merger creates a new mark on AND. Adding the pure and chain gates and the three live $K_i$ gives
+\[
+ (n+t-6)+(n-4)+3=2n+t-7,
+\]
+contradicting (2). This proves Lemma 2 and hence $U_5(n)\ge L(n)$.\fin
+
+\newpage
+\head{6\quad One extra comparison per expansion}
+Yao's pairing inequality [1, Lemma 2.2] at rank five uses $r=\lfloor n/2\rfloor$ pairs and a two-selector on their minima, leaving $m=n-r+2$ inputs for the recursive call. With $U_2(r)=2r-4$ for $r\ge3$, the added cost is $3r-4=3(n-m)+2$. I use a tournament that keeps one winner. A losing bit, when present, is inserted later. This gives $3(n-m)+1$.
+
+\sub{An insertion condition}
+Let an $m$-wire five-selector start with gate $a{:}b$, with the minimum sent to $a$. Call $q\notin\{a,b\}$ an \emph{anchor} if the following holds. Set $S$ equal to all wires except $a,b,q$. Start with any four-set containing $q$ and at least two elements of $S$. Put an extra one on $a$ immediately after the first gate. The result must be the chosen five-set. This is a test on the circuit. The lower exit $a$ is necessarily dark before the insertion.
+
+\textbf{Lemma 3.} Given such a selector of size $C$, for $2\le r\le m-3$ there is a selector on $n=m+r-1$ wires of size $C+3(n-m)+1$. If $r\le m-4$ it has an anchor.
+
+\textit{Proof.} Choose $r$ distinct positions in $S$ for the maxima. Pair them with $q$ and $r-1$ new wires. Start with the pair $q{:}d$. Compare each new minimum to $q$, keeping the maximum on $q$. The $r-1$ new wires now hold the tournament losses. Run $a{:}b$, compare each loss once to $a$, keeping the maximum on $a$, and finish the old selector. The added size is $r+2(r-1)$.
+
+On five-sets at most two pairs are double, meaning both inputs are lit. With at most one double every loss is dark and the old selector receives five ones. With two doubles there is exactly one lit loss. The old circuit receives $q$, both doubled maxima in $S$ and one further position. The lit loss effects the insertion guaranteed by the anchor.
+
+When $r\le m-4$, choose an unused $p\in S$. Start with four ones including $p$ and at least two outside $\{p,q,d\}$. The first pair cannot be double. Inject a one on $q$ after that pair. As $p$ is unpaired at most one other pair is double. With none, the injected one wins and the old circuit receives five ones. With one, its maximum $y$ belongs to $S$. The old input includes $q,p,y$ with $p,y$ distinct in $S$, so the sole loss gives a valid insertion. This proves the condition for $p$.\fin
+
+\sub{An upper estimate without a computer search}
+For example, prepend any comparator to a sorting network on seven wires. Every wire other than its two endpoints is an anchor because the remaining sorter handles any five-set. Iterating $m\mapsto2m-5$ and taking a possibly shorter last step gives $3n+\log_2 n+O(1)$ as an upper bound. Each full step doubles $m-5$, and every step raises $C-3m$ by one. For a seven-wire start, $j-1$ full steps followed by a final step reach through $6+2\cdot 2^j$. Thus the logarithmic coefficient in the upper bound can be proved without relying on any finite network file. The certificates improve the additive constant.
+
+
+\newpage
+\head{7\quad Finite certificates and iteration}
+\textbf{Finite expansion.} The certificate at 48 begins with 23 disjoint pairs. The maxima go to distinct nonzero old positions and the minima to $0,26,\ldots,47$. A tournament of 22 gates on the minima leaves its winner on 0. Each loss meets an old wire once, keeping the maximum on the old wire. Removing these insertions from the remaining list gives the 26-wire network. Here each tournament node may have its own fixed insertion site.
+
+In general write $m$ for the old width, $r$ for the number of pairs and $n=m+r-1$. Only the case of two doubles needs checking beyond validity of the old selector. A single lit loss is produced where the two leaves first meet. For doubled maxima $i,j$, the old input is $0,i,j,x$ with $x$ any of the $m-3$ other old positions. Thus $\binom r2(m-3)$ tests suffice. The maximum from a lit loss must enter a dark wire and give the selected set.
+
+\textbf{Pruning.} Keep the pair at 0 and any subset of the remaining pairs. Delete the added wire belonging to each omitted pair, leaving its old maximum position as an unpaired input. Suppress empty branches, bypass unary tournament nodes and omit their insertions. At retained nodes keep the old insertion sites and route surviving representatives to the same roles. Any two retained leaves have the same first meeting as before and their possible $x$ were all tested. Hence every intermediate width is covered at cost $C+3(n-m)+1$.
+
+\textbf{Proof of Theorem 1.} Verify the two lists as on page 8. For $12\le n<26$ delete wires $25,24,\ldots,n$ in descending order from the 26-wire list. At deletion each occurs three times, always as the lower endpoint. Fixing it low bypasses all three gates. This gives $3n-9$. Pruning the 48-wire list gives $3n-8$ for $27\le n\le48$.
+
+For iteration remove wire 26 and its three contacts $26{:}2$, $26{:}0$, $26{:}22$ from the 48-wire list. Rename 47 to 26. The resulting 47-wire circuit starts with $0{:}1$ and has anchor 2. Indeed restore the removed input high on a required four-set. Wire 2 is high and wire 0 is dark after $0{:}1$. The first tournament gate $26{:}0$ therefore effects precisely the insertion on 0. The intervening disjoint pairs commute with this insertion. Wire 26 is now zero, so its last contact has no effect.
+
+From width 47, take $j-1$ full anchor-preserving expansions. They give width $5+42\cdot2^{j-1}$. The last step reaches any required width through $6+42\cdot2^j$ by Lemma 3. For $n\ge49$ choose the least such $j\ge1$, giving $B(n)$. Since $n>6+42\cdot2^{j-1}$, the ceiling in $L(n)$ is at least $j+3$. Hence $B(n)-L(n)\le2$. Direct substitution gives the same inequality in the two smaller ranges. The six displayed equalities follow.\fin
+
+\newpage
+\head{8\quad Reproducing the six exact values}
+Index wires from zero. Read each list across rows in order. A token $a{:}b$ sends the minimum to $a$ and the maximum to $b$. The selected wires are $4,5,6,7,8$.
+
+\sub{26 inputs \quad / \quad 69 comparisons}
+{\linespread{1}\small
+\begin{verbatim}
+25:24  14:2  15:3   2:3  25:2  11:0 25:11  17:4  18:5  19:6  16:7  20:8  21:9
+22:10 23:13 15:14 23:21 21:19 18:17 22:11  13:9 15:13 18:13 22:13  10:0   7:8
+  0:8  21:0  13:0   0:1  24:1 20:16 19:17 17:11 16:11 24:11 24:14  20:2  23:2
+ 16:2  14:2  17:7 12:11 13:12 14:12   4:5  11:5  11:2   2:6   9:6   1:3  19:1
+  6:8   1:6   1:4  12:4 12:10 11:10   0:2  10:2  10:9   3:5   9:3   9:7   2:7
+  2:4   3:4   3:7   3:6
+\end{verbatim}
+}
+\sub{48 inputs \quad / \quad 136 comparisons}
+{\linespread{1}\small
+\begin{verbatim}
+  0:1  26:2  27:3  28:4  29:5  30:6  31:7  32:8  33:9 34:11 35:12 36:13 37:14
+38:15 39:16 40:17 41:18 42:19 43:20 44:21 45:23 46:24 47:25  26:0  27:0  28:0
+ 29:0  30:0 39:31 43:32 32:31 34:31 33:31 35:31 36:31 44:31 45:31  31:0  37:0
+ 38:0  40:0  41:0  42:0  46:0  47:0 25:24  14:2  15:3   2:3 32:25 33:25 35:25
+36:25 44:25 45:25  25:2  11:0 25:11  17:4  18:5  19:6  16:7  20:8  21:9 22:10
+23:13 15:14 39:23 43:23 23:21 21:19 18:17 26:22 27:22 28:22 29:22 30:22 31:22
+37:22 38:22 40:22 41:22 42:22 46:22 47:22 22:11  13:9 15:13 18:13 22:13  10:0
+  7:8   0:8  21:0  13:0   0:1  24:1 20:16 19:17 17:11 16:11 24:11 24:14  20:2
+ 23:2  16:2  14:2  17:7 12:11 13:12 14:12   4:5  11:5  11:2   2:6   9:6   1:3
+ 19:1   6:8   1:6  34:1   1:4  12:4 12:10 11:10   0:2  10:2  10:9   3:5   9:3
+  9:7   2:7   2:4   3:4   3:7   3:6
+\end{verbatim}
+}
+\sub{Independent of the construction search}
+Starting with each set $V$ of five wire indices, process every comparator $(a,b)$. If $a\in V$ and $b\notin V$, replace $a$ by $b$. Otherwise leave $V$ unchanged. The final set must always be $\{4,5,6,7,8\}$. This direct test gives the following counts.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Inputs & Comparisons & Five-sets & Failures\\
+\midrule
+23&60&33,649&0\\
+24&63&42,504&0\\
+25&66&53,130&0\\
+26&69&65,780&0\\
+47&133&1,533,939&0\\
+48&136&1,712,304&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first three rows use the descending deletions on page 7. For the 47-input test the verifier simply removes wire 47 and its three contacts. This is an alternative to deleting 26 for the anchor. The 26-wire network also passed every one of $2^{26}$ binary inputs. Removing any single gate makes at least two different output sets occur on five-sets.
+
+\newpage
+\head{9\quad Stronger bounds from larger lists}
+This section uses the accompanying data. Theorem 1 is independent of these larger calculations.
+
+\textbf{Theorem 4.} For $26\le n\le708$, let $i$ be the least nonnegative integer satisfying $n\le 4+22\cdot2^i$. For $n>708$ let $j$ be the least positive integer satisfying $n\le6+702\cdot2^j$. Then
+\[
+ U_5(n)\le\begin{cases}
+  3n-9+i & 26\le n\le708,\\
+  3n-4+j & n>708.
+ \end{cases}
+\]
+\textit{Proof.} The following networks are successive finite expansions in the sense of Section 7. Each targets width $2m-4$. Their sizes and all tests with two double pairs were checked by two programs.
+\begin{center}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Old $m$& New $n$& Size & Pairs & Two-double cases\\
+\midrule
+26 &48&136&23&5,819\\
+48 &92&269&45&44,550\\
+92 &180&534&89&348,524\\
+180&356&1,063&177&2,756,952\\
+356&708&2,120&353&21,931,184\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pruning gives all intermediate sizes. Each stage raises size minus three times width by one. Starting at 26 the endpoints are $4+22\cdot2^i$.
+
+In the list at 708, wire 541 occurs in $541{:}188$, $541{:}364$ and $541{:}15$ only. Remove it and rename 707 to 541. Move the disjoint initial pair $364{:}10$ to the front. The resulting selector on 707 wires has 2,117 gates and anchor 188. On a required four-set restore 541 high. The first contact sees two ones and the second is the first tournament gate. Its other operand, the lower exit of $364{:}10$, is dark. Thus it supplies the insertion, with the third contact inactive. Apply Lemma 3 as in Section 7, starting from $707-5=702$.\fin
+
+\sub{How to check the calculations}
+The package contains the seven lists, a generator and source code. Run \texttt{python -B verify.py} with Python 3.10 or later, using assertions. This compares the printed lists with the data, checks all five-sets at widths 12 through 26, 47 and 48, and tests the generator. Add \texttt{--full} with Rust edition 2021 available for both expansion checks and the 26-wire binary and projection checks.
+
+The first expansion check assigns leaf pairs to their first meeting and injects the bit at the corresponding site in the old circuit. The second starts just after the initial pairs and executes all remaining comparisons. Both verify the structural decomposition. The generator schedules incoming losses after a block of disjoint pairs, which commute with insertion on the first pair's lower exit.
+
+\newpage
+\head{10\quad Context and limitations}
+In Yao's notation the selection direction is reversed. His thesis [1, equations (2.6)--(2.8), (2.12)] gives the leading term, the pairing recurrence and the lower logarithmic coefficient used for comparison here. Iterating that specific recurrence at rank five with a fixed stopping size gives $3n+2\log_2 n+O(1)$, since $m-4=\lceil(n-4)/2\rceil$ for the smaller instance. Lemma 3 reduces the excess per expansion from two to one. The comparison concerns that recurrence only.
+
+Tomar [3, Corollary D] gives $3n-14+\lceil\log_2\lceil n/5\rceil\rceil$ at rank five. Using [5, Section 2] and [6] together gives $3n-13+\lgc{(n+1)/3}$ in the range studied. Thus the lower bounds at 24, 25, 26 and 48 already follow from earlier arguments. The improvement in Lemma 2 concerns 23, 47, 95 and the subsequent widths of that form. It concerns comparison count, not an increase in the minimum possible extreme-path length.
+
+Earlier work [7, 8] treats smaller widths. The present results do not require the optimality of any smaller five-selector. In the search for the 26-input circuit, I fixed an input low in a 25-wire circuit, removed three gates and tried new three-contact paths to restore and then extend it. Correctness depends only on the printed comparisons.
+
+\sub{References}
+{\small
+[1] A. C.-C. Yao. \href{https://archive.org/details/studyofconcretec716yaoa}{\emph{A Study of Concrete Computational Complexity}}. University of Illinois at Urbana-Champaign, UIUCDCS-R-75-716, 1975. Chapter 2, pp. 7--11.
+
+[2] A. C.-C. Yao. \href{https://doi.org/10.1137/0209043}{Bounds on selection networks}. \emph{SIAM Journal on Computing} 9 (1980), 566--582. Related \href{https://doi.org/10.1109/SWAT.1974.6}{SWAT paper}, 1974.
+
+[3] T. S. Tomar. \href{https://hexagonmath.org/pdf/2611.00374v1}{Exact sizes of networks that select the three or four largest of $n$ elements}. Hexagon 2611.00374v1, 2026.
+
+[4] M. V. S. Oliveira. \href{https://arxiv.org/abs/2612.27521v1}{A three-comparator step for selection networks and the optimality of the median networks on 10, 11 and 12 inputs}. arXiv:2612.27521v1, 2026. Lemma 9.
+
+[5] dIHlHIb. \href{https://github.com/dIHlHIb/selection-networks/blob/99d5090ae3c6385ebd238767b9bd7334a9e0adb2/paper.tex}{The optimal extreme path length in a selection network}. Section 2, revision \texttt{99d5090a}, 2026.
+
+[6] SiliconRaven. \href{https://github.com/SiliconRaven/top-k-networks/blob/305a6eb98a9571ee44e6eddb5c26d8996b05fc14/TopK.lean}{Top-K Selection Networks}. Theorem \texttt{TopK.lower} and \href{https://github.com/SiliconRaven/top-k-networks/blob/305a6eb98a9571ee44e6eddb5c26d8996b05fc14/TopK/Basic.lean}{definition \texttt{Selects}}, revision \texttt{305a6eb9}, 2026.
+
+[7] MrBentheBuilder. \href{https://doi.org/10.5281/zenodo.25719366}{Selecting five of fourteen in 32 comparators}. Zenodo, 2026.
+
+[8] MrBentheBuilder. \href{https://doi.org/10.5281/zenodo.25725962}{Selecting the largest five of fifteen inputs requires 36 comparators}. Zenodo, 2026.
+}
+\sub{Research disclosure}
+I used OpenAI Codex extensively for mathematical arguments, circuit search, implementation, checks and drafting. The additional reviews were AI-assisted. The four-selection result is cited as an external theorem. I have not formally verified the new proofs.
+\end{document}
